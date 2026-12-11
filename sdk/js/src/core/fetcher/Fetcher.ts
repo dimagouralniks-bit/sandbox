@@ -62,8 +62,10 @@ export declare namespace Fetcher {
 const SENSITIVE_HEADERS = new Set([
     "authorization",
     "x-api-key",
+    "x-aio-api-key",
     "api-key",
     "x-auth-token",
+    "x-security-token",
     "cookie",
     "set-cookie",
     "proxy-authorization",
@@ -71,10 +73,18 @@ const SENSITIVE_HEADERS = new Set([
     "x-xsrf-token",
 ]);
 
+// Catches credential headers that are not listed above, such as custom API key headers.
+const SENSITIVE_HEADER_PATTERN = /auth|token|key|secret|passw|cookie|session|credential|signature/;
+
+function isSensitiveHeader(name: string): boolean {
+    const lower = name.toLowerCase();
+    return SENSITIVE_HEADERS.has(lower) || SENSITIVE_HEADER_PATTERN.test(lower);
+}
+
 function redactHeaders(headers: Record<string, string>): Record<string, string> {
     const filtered: Record<string, string> = {};
     for (const [key, value] of Object.entries(headers)) {
-        if (SENSITIVE_HEADERS.has(key.toLowerCase())) {
+        if (isSensitiveHeader(key)) {
             filtered[key] = "[REDACTED]";
         } else {
             filtered[key] = value;
