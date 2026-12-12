@@ -6,7 +6,7 @@ from json.decoder import JSONDecodeError
 from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
-from ..core.jsonable_encoder import jsonable_encoder
+from ..core.path_encoder import encode_path_param
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
@@ -49,7 +49,7 @@ class RawMcpClient:
             Successful Response
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"v1/mcp/{jsonable_encoder(server_name)}/tools",
+            f"v1/mcp/{encode_path_param(server_name)}/tools",
             method="GET",
             request_options=request_options,
         )
@@ -117,7 +117,7 @@ class RawMcpClient:
             Successful Response
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"v1/mcp/{jsonable_encoder(server_name)}/tools/{jsonable_encoder(tool_name)}",
+            f"v1/mcp/{encode_path_param(server_name)}/tools/{encode_path_param(tool_name)}",
             method="POST",
             json=request,
             headers={
@@ -239,7 +239,7 @@ class AsyncRawMcpClient:
             Successful Response
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"v1/mcp/{jsonable_encoder(server_name)}/tools",
+            f"v1/mcp/{encode_path_param(server_name)}/tools",
             method="GET",
             request_options=request_options,
         )
@@ -307,7 +307,7 @@ class AsyncRawMcpClient:
             Successful Response
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"v1/mcp/{jsonable_encoder(server_name)}/tools/{jsonable_encoder(tool_name)}",
+            f"v1/mcp/{encode_path_param(server_name)}/tools/{encode_path_param(tool_name)}",
             method="POST",
             json=request,
             headers={

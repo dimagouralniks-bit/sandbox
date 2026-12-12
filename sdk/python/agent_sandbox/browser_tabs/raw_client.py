@@ -6,7 +6,7 @@ from json.decoder import JSONDecodeError
 from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
-from ..core.jsonable_encoder import jsonable_encoder
+from ..core.path_encoder import encode_path_param
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
@@ -129,7 +129,7 @@ class RawBrowserTabsClient:
             Successful Response
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"v1/browser/tabs/{jsonable_encoder(index)}",
+            f"v1/browser/tabs/{encode_path_param(index)}",
             method="DELETE",
             request_options=request_options,
         )
@@ -178,7 +178,7 @@ class RawBrowserTabsClient:
             Successful Response
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"v1/browser/tabs/{jsonable_encoder(index)}/activate",
+            f"v1/browser/tabs/{encode_path_param(index)}/activate",
             method="PUT",
             request_options=request_options,
         )
@@ -322,7 +322,7 @@ class AsyncRawBrowserTabsClient:
             Successful Response
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"v1/browser/tabs/{jsonable_encoder(index)}",
+            f"v1/browser/tabs/{encode_path_param(index)}",
             method="DELETE",
             request_options=request_options,
         )
@@ -371,7 +371,7 @@ class AsyncRawBrowserTabsClient:
             Successful Response
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"v1/browser/tabs/{jsonable_encoder(index)}/activate",
+            f"v1/browser/tabs/{encode_path_param(index)}/activate",
             method="PUT",
             request_options=request_options,
         )

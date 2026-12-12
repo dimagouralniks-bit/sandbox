@@ -6,7 +6,7 @@ from json.decoder import JSONDecodeError
 from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
-from ..core.jsonable_encoder import jsonable_encoder
+from ..core.path_encoder import encode_path_param
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
@@ -144,7 +144,7 @@ class RawProxyClient:
             Successful Response
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"v1/proxy/mappings/{jsonable_encoder(source)}",
+            f"v1/proxy/mappings/{encode_path_param(source)}",
             method="DELETE",
             request_options=request_options,
         )
@@ -671,7 +671,7 @@ class AsyncRawProxyClient:
             Successful Response
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"v1/proxy/mappings/{jsonable_encoder(source)}",
+            f"v1/proxy/mappings/{encode_path_param(source)}",
             method="DELETE",
             request_options=request_options,
         )
