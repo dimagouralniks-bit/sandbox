@@ -8,7 +8,7 @@ from .. import core
 from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
-from ..core.jsonable_encoder import jsonable_encoder
+from ..core.jsonable_encoder import encode_path_param
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..errors.conflict_error import ConflictError
@@ -1144,7 +1144,7 @@ class RawFileClient:
             Successful Response
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"v1/file/watch/{jsonable_encoder(watcher_id)}/events",
+            f"v1/file/watch/{encode_path_param(watcher_id)}/events",
             method="GET",
             request_options=request_options,
         )
@@ -1208,7 +1208,7 @@ class RawFileClient:
             Successful Response
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"v1/file/watch/{jsonable_encoder(watcher_id)}/poll",
+            f"v1/file/watch/{encode_path_param(watcher_id)}/poll",
             method="POST",
             json={
                 "cursor": cursor,
@@ -1336,7 +1336,7 @@ class RawFileClient:
             Successful Response
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"v1/file/watch/{jsonable_encoder(watcher_id)}",
+            f"v1/file/watch/{encode_path_param(watcher_id)}",
             method="DELETE",
             request_options=request_options,
         )
@@ -2472,7 +2472,7 @@ class AsyncRawFileClient:
             Successful Response
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"v1/file/watch/{jsonable_encoder(watcher_id)}/events",
+            f"v1/file/watch/{encode_path_param(watcher_id)}/events",
             method="GET",
             request_options=request_options,
         )
@@ -2536,7 +2536,7 @@ class AsyncRawFileClient:
             Successful Response
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"v1/file/watch/{jsonable_encoder(watcher_id)}/poll",
+            f"v1/file/watch/{encode_path_param(watcher_id)}/poll",
             method="POST",
             json={
                 "cursor": cursor,
@@ -2664,7 +2664,7 @@ class AsyncRawFileClient:
             Successful Response
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"v1/file/watch/{jsonable_encoder(watcher_id)}",
+            f"v1/file/watch/{encode_path_param(watcher_id)}",
             method="DELETE",
             request_options=request_options,
         )

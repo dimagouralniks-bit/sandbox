@@ -127,6 +127,43 @@ def maybe_filter_request_body(
     return data_content
 
 
+def build_request_url(base_url: str, path: typing.Optional[str]) -> str:
+    """Join a relative API path onto the base URL, refusing any path that could leave it.
+
+    The path must be relative, with no query, fragment, backslash, empty segment,
+    or "." / ".." segment (raw or percent-encoded), and the joined URL must keep the
+    base URL's scheme, host and path prefix.
+    """
+    joined_base = f"{base_url}/"
+    if not path:
+        return joined_base
+
+    def _reject(reason: str) -> typing.NoReturn:
+        raise ValueError(f"Refusing request path {path!r}: {reason}")
+
+    if any(character in path for character in "?#\\"):
+        _reject("query, fragment or backslash in path")
+    path_parts = urllib.parse.urlsplit(path)
+    if path_parts.scheme or path_parts.netloc or path.startswith("/"):
+        _reject("path must be relative to the base URL")
+    for segment in path.split("/"):
+        if segment == "" or urllib.parse.unquote(segment) in (".", ".."):
+            _reject("empty or dot segment in path")
+
+    url = urllib.parse.urljoin(joined_base, path)
+    base = urllib.parse.urlsplit(joined_base)
+    target = urllib.parse.urlsplit(url)
+    if (
+        target.scheme != base.scheme
+        or target.netloc != base.netloc
+        or not target.path.startswith(base.path)
+        or target.query
+        or target.fragment
+    ):
+        _reject("joined URL escapes the base URL")
+    return url
+
+
 # Abstracted out for testing purposes
 def get_request_body(
     *,
@@ -212,7 +249,7 @@ class HttpClient:
 
         response = self.httpx_client.request(
             method=method,
-            url=urllib.parse.urljoin(f"{base_url}/", path),
+            url=build_request_url(base_url, path),
             headers=jsonable_encoder(
                 remove_none_from_dict(
                     {
@@ -309,7 +346,7 @@ class HttpClient:
 
         with self.httpx_client.stream(
             method=method,
-            url=urllib.parse.urljoin(f"{base_url}/", path),
+            url=build_request_url(base_url, path),
             headers=jsonable_encoder(
                 remove_none_from_dict(
                     {
@@ -411,7 +448,7 @@ class AsyncHttpClient:
         # Add the input to each of these and do None-safety checks
         response = await self.httpx_client.request(
             method=method,
-            url=urllib.parse.urljoin(f"{base_url}/", path),
+            url=build_request_url(base_url, path),
             headers=jsonable_encoder(
                 remove_none_from_dict(
                     {
@@ -507,7 +544,7 @@ class AsyncHttpClient:
 
         async with self.httpx_client.stream(
             method=method,
-            url=urllib.parse.urljoin(f"{base_url}/", path),
+            url=build_request_url(base_url, path),
             headers=jsonable_encoder(
                 remove_none_from_dict(
                     {
