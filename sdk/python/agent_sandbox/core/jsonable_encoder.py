@@ -11,6 +11,7 @@ https://github.com/tiangolo/fastapi/blob/master/fastapi/encoders.py
 import base64
 import dataclasses
 import datetime as dt
+import urllib.parse
 from enum import Enum
 from pathlib import PurePath
 from types import GeneratorType
@@ -98,3 +99,15 @@ def jsonable_encoder(obj: Any, custom_encoder: Optional[Dict[Any, Callable[[Any]
         return jsonable_encoder(data, custom_encoder=custom_encoder)
 
     return to_jsonable_with_fallback(obj, fallback_serializer)
+
+
+def encode_path_param(obj: Any) -> str:
+    """Encode a value as exactly one URL path segment.
+
+    Every reserved character, including "/", "?" and "#", is percent-encoded so
+    the value cannot add segments, start a query or fragment, or change the route.
+    """
+    value = str(jsonable_encoder(obj))
+    if value in ("", ".", ".."):
+        raise ValueError(f"Invalid path parameter: {value!r}")
+    return urllib.parse.quote(value, safe="")

@@ -6,7 +6,7 @@ from json.decoder import JSONDecodeError
 from ..core.api_error import ApiError
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.http_response import AsyncHttpResponse, HttpResponse
-from ..core.jsonable_encoder import jsonable_encoder
+from ..core.jsonable_encoder import encode_path_param
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
@@ -688,7 +688,7 @@ class RawShellClient:
             Successful Response
         """
         _response = self._client_wrapper.httpx_client.request(
-            f"v1/shell/sessions/{jsonable_encoder(session_id)}",
+            f"v1/shell/sessions/{encode_path_param(session_id)}",
             method="DELETE",
             request_options=request_options,
         )
@@ -1383,7 +1383,7 @@ class AsyncRawShellClient:
             Successful Response
         """
         _response = await self._client_wrapper.httpx_client.request(
-            f"v1/shell/sessions/{jsonable_encoder(session_id)}",
+            f"v1/shell/sessions/{encode_path_param(session_id)}",
             method="DELETE",
             request_options=request_options,
         )
